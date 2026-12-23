@@ -17,7 +17,7 @@ public class Gunfish : MonoBehaviour, IHittable {
     public List<GameObject> segments;
     public int MiddleSegmentIndex { get { return segments.Count / 2; } }
     public GameObject MiddleSegment { get { return (segments.Count > 0) ? segments[MiddleSegmentIndex] : null; } }
-    public GameObject RootSegment { get { return (segments.Count > 0) ? segments[0]: null; } }
+    public GameObject RootSegment { get { return (segments.Count > 0) ? segments[0] : null; } }
     private GunfishGenerator generator;
     [HideInInspector]
     public GunfishRenderer gunfishRenderer;
@@ -39,7 +39,12 @@ public class Gunfish : MonoBehaviour, IHittable {
     private bool killed;
     private bool spawned;
 
-    private Vector2 movement;
+    // blah blah DON'T make this public!! 
+    // how could you make this public?
+    // our precious jimmy?
+    // robbing them blind... and HE gets to be a lawyer!
+    [HideInInspector]
+    public Vector2 movement;
 
     public int playerNum;
 
@@ -184,19 +189,18 @@ public class Gunfish : MonoBehaviour, IHittable {
     private void GroundedMovement(Vector2 input) {
         // reset flop timer
         statusData.flopTimer = data.flopCooldown;
-        var index = segments.Count / 2; //movement.x > 0f ? Mathf.RoundToInt(segments.Count * 0.25f) : Mathf.RoundToInt(segments.Count * 0.75f);
         var direction = movement.x > 0f ? new Vector2(1f, 1f).normalized : new Vector2(-1f, 1f).normalized;
         // flop force
-        body.ApplyForceToSegment(index, direction * data.flopForce, ForceMode2D.Impulse);
+        body.ApplyForceToSegment(MiddleSegmentIndex, direction * data.flopForce, ForceMode2D.Impulse);
         body.segments[MiddleSegmentIndex].body.angularDrag = 0.05f;
         // body.SetAngularDrag(0.05f);
-        RotateMovement(input, index, data.groundTorque, ForceMode2D.Impulse);
+        RotateMovement(input, MiddleSegmentIndex, data.groundTorque, ForceMode2D.Impulse);
         // play flop
         // TODO play correct flop sound depending on material
-        FX_Spawner.Instance?.SpawnFX(FXType.Flop, segments[index].transform.position, Quaternion.identity);
+        FX_Spawner.Instance?.SpawnFX(FXType.Flop, segments[MiddleSegmentIndex].transform.position, Quaternion.identity);
     }
 
-    private void RotateMovement(Vector2 input, int segmentIndex, float torque, ForceMode2D forceMode = ForceMode2D.Force) {
+    public void RotateMovement(Vector2 input, int segmentIndex, float torque, ForceMode2D forceMode = ForceMode2D.Force) {
         var direction = Mathf.Sign(input.x);
         body.segments[MiddleSegmentIndex].body.angularDrag = 0.05f;
         // body.SetAngularDrag(0.05f);
